@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkillClash
 
-## Getting Started
+Free Fire tournament platform for Indian players — 50-player pools, wallet payments, admin-managed custom rooms.
 
-First, run the development server:
+## Features
+
+- **Users:** Email/password signup (18+), FF UID & name, wallet top-up (Razorpay), join pools (₹10 entry), join room page (ID/password 10 min before match), kill rewards (₹7/kill), withdrawals
+- **Admin:** Create pools, set room ID/password, cancel & full refund, enter kills & credit wallets, approve withdrawals, promote admins
+- **Rules:** No refund if no-show; full refund if match cancelled
+
+## Stack (free tier)
+
+| Service | Purpose |
+|---------|---------|
+| [Vercel](https://vercel.com) | Host Next.js |
+| [Supabase](https://supabase.com) | Postgres + Auth |
+| [Razorpay](https://razorpay.com) | Wallet top-up (test keys for dev) |
+
+## Setup
+
+### 1. Supabase
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. **SQL Editor** → run `supabase/schema.sql`
+3. **Authentication** → enable Email provider
+4. Copy **Project URL**, **anon key**, and **service_role key**
+
+### 2. Environment
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_KEY_SECRET=...
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_...
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+ADMIN_EMAILS=your@gmail.com
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Run locally
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000). Sign up with an email listed in `ADMIN_EMAILS` to get the **Admin** panel.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Signup / email rate limit:** On the free Supabase plan, auth emails are limited (~4/hour). For local dev, set `SUPABASE_DEV_AUTO_CONFIRM=true` in `.env.local` (included) and restart the dev server. Also turn **OFF** “Confirm email” in Supabase → **Authentication** → **Providers** → **Email**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 4. Deploy (Vercel)
 
-## Deploy on Vercel
+1. Push to GitHub
+2. Import project on [vercel.com](https://vercel.com)
+3. Add the same env vars in Vercel → Settings → Environment Variables
+4. Set `NEXT_PUBLIC_APP_URL` to your production URL
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 5. Razorpay
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Use **Test Mode** keys while developing
+- Wallet top-up only (not direct pool payment)
+- Apply for Live keys after your business KYC; describe as esports tournament fees
+
+## Admin workflow
+
+1. **Create pool** — Admin → New pool (date/time)
+2. Players **join** (wallet debited ₹10)
+3. When full, **set room ID & password** in pool manage page
+4. Players open **Join room** 10 minutes before start
+5. After match, enter **kills** → wallets credited
+6. If cancelled → **Cancel match & full refund**
+
+## Multiple admins
+
+- Set `ADMIN_EMAILS` for auto-admin on login, or
+- Admin → Users → **Make admin**
+
+## License
+
+Private project — SkillClash.
